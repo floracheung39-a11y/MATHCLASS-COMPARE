@@ -107,19 +107,19 @@ th.term{z-index:4;background:#e9e9e9}
 .exam-outline tbody tr{scroll-margin-top:24px}
 .exam-outline tr:target,.exam-outline tr:focus{background:#fff3cc}
 /* Keep expanding outlines out of the course table's layout. */
-.topic-layout{position:relative}
-.outline-panels{position:absolute;inset:0 0 0 auto;width:max(420px,46%);align-content:start;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;overflow-anchor:none}
+.topic-layout{position:relative;min-height:300px}
+.outline-panels{position:absolute;inset:0 0 14px auto;width:max(420px,46%);align-content:start;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;overflow-anchor:none}
 .outline-scroll{overscroll-behavior:contain}
 @media (max-width:860px){
   .topic-layout{grid-template-columns:minmax(0,1fr);padding-bottom:80px}
   .outline-panels{inset:auto 0 auto;top:calc(100% - 74px);width:auto;max-height:min(420px,65vh);z-index:5;background:#fff}
+  .outline-resizer{display:none}
 }
-/* 目录显示模式：下拉展开时目录回到正常文档流，展开内容把下方对比表整体推下 */
-body.catalog-stack .topic-layout{display:block;position:static;padding-bottom:0}
-body.catalog-stack .outline-panels{position:static;inset:auto;width:auto;max-height:none;overflow:visible;overscroll-behavior:auto;margin:8px 0 10px}
-body.catalog-stack .outline-scroll{max-height:none;overflow:visible}
-body.catalog-stack .exam-outline{min-width:0}
 .outline-topic{display:inline-block;text-decoration:underline;padding:2px 5px;border-radius:3px}
+/* 目录与下方表格之间的可拖拽分隔条：拖动调整目录区域高度，表格随之下移/上移 */
+.outline-resizer{position:absolute;right:0;bottom:0;width:max(420px,46%);height:14px;cursor:ns-resize;z-index:6;background:#eef4fb;border:1px solid #cddce9;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:10px;color:#6a8296;user-select:none;touch-action:none}
+.outline-resizer:hover,.outline-resizer.active{background:#dceaf6;border-color:#8fb6d6}
+body.resizing,body.resizing *{cursor:ns-resize!important;user-select:none!important}
 
 /* Each expanded outline packs its entries left to right in two columns. */
 .outline-scroll>table{display:block}
@@ -161,7 +161,7 @@ body.catalog-stack .exam-outline{min-width:0}
 <body>
 <div style="font-family:Microsoft YaHei,sans-serif;padding:10px;">
 <h2 style="font-size:15px;margin:4px 0 6px;">五机构×8学期专题对照</h2>
-<div style="font-size:11px;color:#666;background:#eef4fb;border:1px solid #d5e3f2;border-radius:6px;padding:5px 8px;margin-bottom:6px;">手机端请左右滑动查看，左侧学期列与顶部机构名固定不动。可勾选机构列比较；孙佳俊列点课时弹出 PDF/视频选择框。黑色虚线下划线的课时（乐读二暑10讲、二秋第1-8讲）可打开课件PDF：按住 Ctrl（Mac 用 Command）再点击在后台新标签打开、本页不动；直接点击在前台打开。橙色虚线下划线的納约二暑、二秋课时，点击会弹出课件选择框（课堂笔记/课后作业/空白课前测），点文件名打开PDF。点击课时高亮对应专题，再点一次或点空白处恢复。三导目录专题点三角形展开，讲次后附带框 PDF 链接，点击可打开。勾选“孙佳俊数学”列后，右侧会显示该机构目录，课时可直接打开 PDF。勾选“本地视频”后目录里会出现 ▶ 视频按钮，需先运行 serve_local.py 并从本机/内网地址打开本页。“目录显示”选“下拉展开”时，三个目录整行铺开，展开后会把下方对比表推下去，便于完整查看目录。· v2.41</div>
+<div style="font-size:11px;color:#666;background:#eef4fb;border:1px solid #d5e3f2;border-radius:6px;padding:5px 8px;margin-bottom:6px;">手机端请左右滑动查看，左侧学期列与顶部机构名固定不动。可勾选机构列比较；孙佳俊列点课时弹出 PDF/视频选择框。黑色虚线下划线的课时（乐读二暑10讲、二秋第1-8讲）可打开课件PDF：按住 Ctrl（Mac 用 Command）再点击在后台新标签打开、本页不动；直接点击在前台打开。橙色虚线下划线的納约二暑、二秋课时，点击会弹出课件选择框（课堂笔记/课后作业/空白课前测），点文件名打开PDF。点击课时高亮对应专题，再点一次或点空白处恢复。三导目录专题点三角形展开，讲次后附带框 PDF 链接，点击可打开。勾选“孙佳俊数学”列后，右侧会显示该机构目录，课时可直接打开 PDF。勾选“本地视频”后目录里会出现 ▶ 视频按钮，需先运行 serve_local.py 并从本机/内网地址打开本页。右侧目录底部有一条拖拽把手，上下拖动可调整目录区域高度，下方对比表会随之移动。· v2.42</div>
 <div class="topic-layout">
 <div class="topic-controls">
 <div id="course-topics" class="lggroup"><span class="lgname lgn-blue">计算</span>
@@ -189,7 +189,6 @@ body.catalog-stack .exam-outline{min-width:0}
 <label><input type="checkbox" id="ck-s" checked onchange="applyCols()"><span style="color:#6a1b9a">学而思S+</span></label>
 <label><input type="checkbox" id="ck-sj" checked onchange="applyCols()"><span style="color:#c0392b">孙佳俊数学</span></label>
 <label title="需先运行 serve_local.py，并用本机/内网地址打开本页"><input type="checkbox" id="ck-video" onchange="applyCols()"><span style="color:#a04a00">本地视频</span></label>
-<span style="margin-left:14px;">目录显示：</span><select id="catalog-mode" onchange="applyCatalogMode()" title="悬浮：目录浮在右侧、表格位置不变；下拉展开：目录整行铺开，展开后把下方对比表推下去，便于完整查看目录"><option value="float">右侧悬浮（默认）</option><option value="stack">下拉展开（表格下移）</option></select>
 </div>
 </div>
 <div class="outline-panels">
@@ -741,6 +740,7 @@ body.catalog-stack .exam-outline{min-width:0}
 </tbody></table>
 </div>
 </details>
+<div class="outline-resizer" id="outline-resizer" title="上下拖动：调整右侧目录高度，下方对比表随之移动">↕ 拖动调整目录高度</div>
 </div>
 </div>
 <div style="overflow-x:auto;border:1px solid #d5d5d5;border-radius:6px;">
@@ -901,11 +901,39 @@ function sjInitVideos(){
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',sjInitVideos);
 else sjInitVideos();
 
-function applyCatalogMode(){
-  var m=document.getElementById('catalog-mode');
-  var stack=!!(m && m.value==='stack');
-  document.body.classList.toggle('catalog-stack',stack);
+function initOutlineResizer(){
+  var layout=document.querySelector('.topic-layout');
+  var rz=document.getElementById('outline-resizer');
+  if(!layout||!rz) return;
+  var startY=0,startH=0,dragging=false;
+  function clamp(v){return Math.max(200,Math.min(Math.round(window.innerHeight*0.92),v));}
+  rz.addEventListener('mousedown',function(e){
+    if(e.button!==0) return;
+    dragging=true;startY=e.clientY;startH=layout.getBoundingClientRect().height;
+    rz.classList.add('active');document.body.classList.add('resizing');e.preventDefault();
+  });
+  rz.addEventListener('touchstart',function(e){
+    dragging=true;startY=e.touches[0].clientY;startH=layout.getBoundingClientRect().height;
+    rz.classList.add('active');document.body.classList.add('resizing');e.preventDefault();
+  },{passive:false});
+  function move(y){
+    if(!dragging) return;
+    var h=clamp(startH+(y-startY));
+    layout.style.minHeight=h+'px';
+  }
+  document.addEventListener('mousemove',function(e){move(e.clientY);});
+  document.addEventListener('touchmove',function(e){if(dragging){move(e.touches[0].clientY);e.preventDefault();}},{passive:false});
+  function stop(){if(!dragging) return;dragging=false;rz.classList.remove('active');document.body.classList.remove('resizing');}
+  document.addEventListener('mouseup',stop);
+  document.addEventListener('touchend',stop);
+  window.addEventListener('resize',function(){
+    var cur=layout.getBoundingClientRect().height;
+    if(cur>window.innerHeight*0.92) layout.style.minHeight=clamp(cur)+'px';
+  });
 }
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',initOutlineResizer);
+else initOutlineResizer();
+
 function applyCols(){
   var vb=document.getElementById('ck-video');
   var showV=!!(vb && vb.checked);
