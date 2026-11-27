@@ -108,7 +108,7 @@ th.term{z-index:4;background:#e9e9e9}
 .exam-outline tr:target,.exam-outline tr:focus{background:#fff3cc}
 /* Keep expanding outlines out of the course table's layout. */
 .topic-layout{position:relative;min-height:300px}
-.outline-panels{position:absolute;inset:0 0 14px auto;width:max(420px,46%);align-content:start;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;overflow-anchor:none}
+.outline-panels{position:absolute;inset:0 0 8px auto;width:max(420px,46%);align-content:start;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;overflow-anchor:none}
 .outline-scroll{overscroll-behavior:contain}
 @media (max-width:860px){
   .topic-layout{grid-template-columns:minmax(0,1fr);padding-bottom:80px}
@@ -117,7 +117,7 @@ th.term{z-index:4;background:#e9e9e9}
 }
 .outline-topic{display:inline-block;text-decoration:underline;padding:2px 5px;border-radius:3px}
 /* 目录与下方表格之间的可拖拽分隔条：拖动调整目录区域高度，表格随之下移/上移 */
-.outline-resizer{position:absolute;right:0;bottom:0;width:max(420px,46%);height:14px;cursor:ns-resize;z-index:6;background:#eef4fb;border:1px solid #cddce9;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:10px;color:#6a8296;user-select:none;touch-action:none}
+.outline-resizer{position:absolute;left:0;right:0;bottom:0;height:8px;cursor:ns-resize;z-index:6;background:#eef4fb;border-top:1px solid #cddce9;border-radius:0 0 4px 4px;display:flex;align-items:center;justify-content:center;font-size:9px;line-height:1;letter-spacing:1px;color:#6a8296;user-select:none;touch-action:none}
 .outline-resizer:hover,.outline-resizer.active{background:#dceaf6;border-color:#8fb6d6}
 body.resizing,body.resizing *{cursor:ns-resize!important;user-select:none!important}
 
@@ -161,7 +161,7 @@ body.resizing,body.resizing *{cursor:ns-resize!important;user-select:none!import
 <body>
 <div style="font-family:Microsoft YaHei,sans-serif;padding:10px;">
 <h2 style="font-size:15px;margin:4px 0 6px;">五机构×8学期专题对照</h2>
-<div style="font-size:11px;color:#666;background:#eef4fb;border:1px solid #d5e3f2;border-radius:6px;padding:5px 8px;margin-bottom:6px;">手机端请左右滑动查看，左侧学期列与顶部机构名固定不动。可勾选机构列比较；孙佳俊列点课时弹出 PDF/视频选择框。黑色虚线下划线的课时（乐读二暑10讲、二秋第1-8讲）可打开课件PDF：按住 Ctrl（Mac 用 Command）再点击在后台新标签打开、本页不动；直接点击在前台打开。橙色虚线下划线的納约二暑、二秋课时，点击会弹出课件选择框（课堂笔记/课后作业/空白课前测），点文件名打开PDF。点击课时高亮对应专题，再点一次或点空白处恢复。三导目录专题点三角形展开，讲次后附带框 PDF 链接，点击可打开。勾选“孙佳俊数学”列后，右侧会显示该机构目录，课时可直接打开 PDF。勾选“本地视频”后目录里会出现 ▶ 视频按钮，需先运行 serve_local.py 并从本机/内网地址打开本页。右侧目录底部有一条拖拽把手，上下拖动可调整目录区域高度，孙佳俊目录的下边沿会联动，下方对比表随之移动。· v2.43</div>
+<div style="font-size:11px;color:#666;background:#eef4fb;border:1px solid #d5e3f2;border-radius:6px;padding:5px 8px;margin-bottom:6px;">手机端请左右滑动查看，左侧学期列与顶部机构名固定不动。可勾选机构列比较；孙佳俊列点课时弹出 PDF/视频选择框。黑色虚线下划线的课时（乐读二暑10讲、二秋第1-8讲）可打开课件PDF：按住 Ctrl（Mac 用 Command）再点击在后台新标签打开、本页不动；直接点击在前台打开。橙色虚线下划线的納约二暑、二秋课时，点击会弹出课件选择框（课堂笔记/课后作业/空白课前测），点文件名打开PDF。点击课时高亮对应专题，再点一次或点空白处恢复。三导目录专题点三角形展开，讲次后附带框 PDF 链接，点击可打开。勾选“孙佳俊数学”列后，右侧会显示该机构目录，课时可直接打开 PDF。勾选“本地视频”后目录里会出现 ▶ 视频按钮，需先运行 serve_local.py 并从本机/内网地址打开本页。右侧目录底部有一条通长拖拽条（▲▼），上下拖动可调整目录区域高度，孙佳俊目录的下边沿会联动，下方对比表随之移动。· v2.44</div>
 <div class="topic-layout">
 <div class="topic-controls">
 <div id="course-topics" class="lggroup"><span class="lgname lgn-blue">计算</span>
@@ -740,8 +740,8 @@ body.resizing,body.resizing *{cursor:ns-resize!important;user-select:none!import
 </tbody></table>
 </div>
 </details>
-<div class="outline-resizer" id="outline-resizer" title="上下拖动：调整右侧目录高度，下方对比表随之移动">↕ 拖动调整目录高度</div>
 </div>
+<div class="outline-resizer" id="outline-resizer" title="上下拖动：调整右侧目录高度，下方对比表随之移动">▲▼</div>
 </div>
 <div style="overflow-x:auto;border:1px solid #d5d5d5;border-radius:6px;">
 <table>
