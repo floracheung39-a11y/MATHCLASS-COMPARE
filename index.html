@@ -812,15 +812,19 @@ function sjPlay(v){
   var title=document.getElementById('vm-title'), vd=document.getElementById('vm-video');
   if(title) title.textContent=v.t;
   if(SJ_PLAYER){try{SJ_PLAYER.destroy();}catch(e){} SJ_PLAYER=null;}
-  try{vd.pause();}catch(e){}
-  if(/\\.flv$/i.test(v.u) && typeof flvjs!=='undefined' && flvjs.isSupported()){
+  try{vd.pause();vd.removeAttribute('src');vd.load();}catch(e){}
+  vd.onerror=function(){if(title) title.textContent='播放失败：浏览器无法解码该视频';};
+  if(/\.flv$/i.test(v.u) && typeof flvjs!=='undefined' && flvjs.isSupported()){
     SJ_PLAYER=flvjs.createPlayer({type:'flv',url:v.u},{isLive:false,cors:true});
     SJ_PLAYER.attachMediaElement(vd);
+    SJ_PLAYER.on(flvjs.Events.ERROR,function(t,d){if(title) title.textContent='播放错误：'+t+' / '+d;});
     SJ_PLAYER.load();
-    SJ_PLAYER.play().catch(function(){});
+    var pr=SJ_PLAYER.play();
+    if(pr && pr.catch) pr.catch(function(){if(title) title.textContent='已加载，若未播放请点播放器 ▶';});
   }else{
     vd.src=v.u;
-    vd.play().catch(function(){});
+    var pr2=vd.play();
+    if(pr2 && pr2.catch) pr2.catch(function(){if(title) title.textContent='已加载，若未播放请点播放器 ▶';});
   }
   var bs=document.querySelectorAll('#vm-list button');
   for(var i=0;i<bs.length;i++){bs[i].classList.toggle('on', bs[i].getAttribute('data-u')===v.u);}
