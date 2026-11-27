@@ -161,7 +161,7 @@ body.resizing,body.resizing *{cursor:ns-resize!important;user-select:none!import
 <body>
 <div style="font-family:Microsoft YaHei,sans-serif;padding:10px;">
 <h2 style="font-size:15px;margin:4px 0 6px;">五机构×8学期专题对照</h2>
-<div style="font-size:11px;color:#666;background:#eef4fb;border:1px solid #d5e3f2;border-radius:6px;padding:5px 8px;margin-bottom:6px;">手机端请左右滑动查看，左侧学期列与顶部机构名固定不动。可勾选机构列比较；孙佳俊列点课时弹出 PDF/视频选择框。黑色虚线下划线的课时（乐读二暑10讲、二秋第1-8讲）可打开课件PDF：按住 Ctrl（Mac 用 Command）再点击在后台新标签打开、本页不动；直接点击在前台打开。橙色虚线下划线的納约二暑、二秋课时，点击会弹出课件选择框（课堂笔记/课后作业/空白课前测），点文件名打开PDF。点击课时高亮对应专题，再点一次或点空白处恢复。三导目录专题点三角形展开，讲次后附带框 PDF 链接，点击可打开。勾选“孙佳俊数学”列后，右侧会显示该机构目录，课时可直接打开 PDF。勾选“本地视频”后目录里会出现 ▶ 视频按钮，需先运行 serve_local.py 并从本机/内网地址打开本页。右侧目录底部有一条拖拽把手，上下拖动可调整目录区域高度，下方对比表会随之移动。· v2.42</div>
+<div style="font-size:11px;color:#666;background:#eef4fb;border:1px solid #d5e3f2;border-radius:6px;padding:5px 8px;margin-bottom:6px;">手机端请左右滑动查看，左侧学期列与顶部机构名固定不动。可勾选机构列比较；孙佳俊列点课时弹出 PDF/视频选择框。黑色虚线下划线的课时（乐读二暑10讲、二秋第1-8讲）可打开课件PDF：按住 Ctrl（Mac 用 Command）再点击在后台新标签打开、本页不动；直接点击在前台打开。橙色虚线下划线的納约二暑、二秋课时，点击会弹出课件选择框（课堂笔记/课后作业/空白课前测），点文件名打开PDF。点击课时高亮对应专题，再点一次或点空白处恢复。三导目录专题点三角形展开，讲次后附带框 PDF 链接，点击可打开。勾选“孙佳俊数学”列后，右侧会显示该机构目录，课时可直接打开 PDF。勾选“本地视频”后目录里会出现 ▶ 视频按钮，需先运行 serve_local.py 并从本机/内网地址打开本页。右侧目录底部有一条拖拽把手，上下拖动可调整目录区域高度，孙佳俊目录的下边沿会联动，下方对比表随之移动。· v2.43</div>
 <div class="topic-layout">
 <div class="topic-controls">
 <div id="course-topics" class="lggroup"><span class="lgname lgn-blue">计算</span>
@@ -401,7 +401,7 @@ body.resizing,body.resizing *{cursor:ns-resize!important;user-select:none!import
 </details>
 <details id="sunjun-catalog" class="exam-outline">
 <summary>孙佳俊数学目录</summary>
-<div class="outline-scroll" role="region" aria-label="孙佳俊数学课程目录" tabindex="0">
+<div class="outline-scroll" id="sj-outline-scroll" role="region" aria-label="孙佳俊数学课程目录" tabindex="0">
 <table class="catalog-table">
 <colgroup><col class="catalog-number"><col><col class="catalog-topic"></colgroup>
 <thead><tr><th scope="col">讲次</th><th scope="col">课程</th><th scope="col">对应专题</th></tr></thead>
@@ -905,21 +905,25 @@ function initOutlineResizer(){
   var layout=document.querySelector('.topic-layout');
   var rz=document.getElementById('outline-resizer');
   if(!layout||!rz) return;
-  var startY=0,startH=0,dragging=false;
+  var sjScroll=document.getElementById('sj-outline-scroll');
+  var startY=0,startH=0,baseSj=0,dragging=false;
   function clamp(v){return Math.max(200,Math.min(Math.round(window.innerHeight*0.92),v));}
+  function sjClamp(v){return Math.max(120,Math.min(Math.round(window.innerHeight*0.88),v));}
+  function begin(y){
+    dragging=true;startY=y;startH=layout.getBoundingClientRect().height;
+    baseSj=sjScroll?parseFloat(getComputedStyle(sjScroll).maxHeight)||226:0;
+    rz.classList.add('active');document.body.classList.add('resizing');
+  }
   rz.addEventListener('mousedown',function(e){
-    if(e.button!==0) return;
-    dragging=true;startY=e.clientY;startH=layout.getBoundingClientRect().height;
-    rz.classList.add('active');document.body.classList.add('resizing');e.preventDefault();
+    if(e.button!==0) return; begin(e.clientY); e.preventDefault();
   });
-  rz.addEventListener('touchstart',function(e){
-    dragging=true;startY=e.touches[0].clientY;startH=layout.getBoundingClientRect().height;
-    rz.classList.add('active');document.body.classList.add('resizing');e.preventDefault();
-  },{passive:false});
+  rz.addEventListener('touchstart',function(e){begin(e.touches[0].clientY);e.preventDefault();},{passive:false});
   function move(y){
     if(!dragging) return;
     var h=clamp(startH+(y-startY));
     layout.style.minHeight=h+'px';
+    // 孙佳俊目录下边沿联动：面板增高/降低多少，目录滚动区跟着增减
+    if(sjScroll) sjScroll.style.maxHeight=sjClamp(baseSj+(h-startH))+'px';
   }
   document.addEventListener('mousemove',function(e){move(e.clientY);});
   document.addEventListener('touchmove',function(e){if(dragging){move(e.touches[0].clientY);e.preventDefault();}},{passive:false});
@@ -928,7 +932,8 @@ function initOutlineResizer(){
   document.addEventListener('touchend',stop);
   window.addEventListener('resize',function(){
     var cur=layout.getBoundingClientRect().height;
-    if(cur>window.innerHeight*0.92) layout.style.minHeight=clamp(cur)+'px';
+    if(cur>window.innerHeight*0.92){layout.style.minHeight=clamp(cur)+'px';}
+    if(sjScroll){var sm=parseFloat(sjScroll.style.maxHeight)||0; if(sm>window.innerHeight*0.88) sjScroll.style.maxHeight=sjClamp(sm)+'px';}
   });
 }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',initOutlineResizer);
