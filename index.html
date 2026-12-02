@@ -881,7 +881,16 @@ function positionResizer(){
 function schedulePositionResizer(){setTimeout(positionResizer,0);}
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',schedulePositionResizer);
 else schedulePositionResizer();
-document.querySelectorAll('details').forEach(function(d){d.addEventListener('toggle',schedulePositionResizer);});
+// 目录展开/收起后，等布局稳定再重定位，避免把手停留在旧位置
+document.querySelectorAll('details').forEach(function(d){d.addEventListener('toggle',function(){requestAnimationFrame(positionResizer);});});
+// 布局或表格容器尺寸变化（含目录全部关闭后高度收缩）时自动重定位
+if(typeof ResizeObserver!=='undefined'){
+  var roLayout=document.querySelector('.topic-layout');
+  var roTable=document.querySelector('table.compare');
+  var resizerObserver=new ResizeObserver(function(){positionResizer();});
+  if(roLayout) resizerObserver.observe(roLayout);
+  if(roTable && roTable.parentElement) resizerObserver.observe(roTable.parentElement);
+}
 
 function initOutlineResizer(){
   var layout=document.querySelector('.topic-layout');
@@ -1307,7 +1316,7 @@ activateExamTopic();
 <div id="sjModal" onclick="if(event.target===this){sjCloseBox();}"><div id="sjBox"><span id="sjCloseBtn" onclick="sjCloseBox()">✕</span><h3 id="sjTitle"></h3><div id="sjBody"></div><div class="nynote">点击文件名打开课件 PDF；点击 ▶ 播放视频讲解（需先运行 serve_local.py，用本机/内网地址打开本页）。关闭可点右上角 ✕、遮罩或按 Esc。</div></div></div>
 <div id="nyModal" onclick="if(event.target===this){nyClose();}"><div id="nyBox"><span id="nyCloseBtn" onclick="nyClose()">✕</span><h3 id="nyTitle"></h3><div id="nyBody"></div><div class="nynote">点击文件名打开课件PDF（Ctrl+点击后台打开、本页不动）；关闭可点右上角 ✕、遮罩或按 Esc。</div></div></div>
 <div style="font-family:Microsoft YaHei,sans-serif;padding:0 10px 10px;">
-<div style="font-size:11px;color:#666;background:#eef4fb;border:1px solid #d5e3f2;border-radius:6px;padding:5px 8px;">手机端请左右滑动查看，左侧学期列与顶部机构名固定不动。可勾选机构列比较；孙佳俊列点课时弹出 PDF/视频选择框。黑色虚线下划线的课时（乐读二暑10讲、二秋第1-8讲）可打开课件PDF：按住 Ctrl（Mac 用 Command）再点击在后台新标签打开、本页不动；直接点击在前台打开。橙色虚线下划线的納约二暑、二秋课时与乐读二秋第10-12讲、阶段测评（1-4讲），点击会弹出课件选择框（讲义/课堂笔记/课后作业/空白课前测），点文件名打开PDF。点击课时高亮对应专题，再点一次或点空白处恢复。三导目录专题点三角形展开，讲次后附带框 PDF 链接，点击可打开。勾选“孙佳俊数学”列后，右侧会显示该机构目录，课时可直接打开 PDF。勾选“本地视频”后目录里会出现 ▶ 视频按钮，需先运行 serve_local.py 并从本机/内网地址打开本页。右侧目录底部有一条通长拖拽条（▲▼），上下拖动可调整目录区域高度，孙佳俊目录的下边沿会联动，下方对比表随之移动。默认显示乐读超目/納约目标班/孙佳俊数学三列（等宽）并开启本地视频；可勾选其他机构列，可见机构列自动等宽。孙佳俊仅四暑课时附专题名，其余学期只显示课程名。拖拽把手下边沿始终与对照表格上边沿完全吻合。点击专题只做高亮联动，不再显示其他机构相关内容小结。手机端目录位于表格上方，拖拽条在二者之间。· v2.56</div>
+<div style="font-size:11px;color:#666;background:#eef4fb;border:1px solid #d5e3f2;border-radius:6px;padding:5px 8px;">手机端请左右滑动查看，左侧学期列与顶部机构名固定不动。可勾选机构列比较；孙佳俊列点课时弹出 PDF/视频选择框。黑色虚线下划线的课时（乐读二暑10讲、二秋第1-8讲）可打开课件PDF：按住 Ctrl（Mac 用 Command）再点击在后台新标签打开、本页不动；直接点击在前台打开。橙色虚线下划线的納约二暑、二秋课时与乐读二秋第10-12讲、阶段测评（1-4讲），点击会弹出课件选择框（讲义/课堂笔记/课后作业/空白课前测），点文件名打开PDF。点击课时高亮对应专题，再点一次或点空白处恢复。三导目录专题点三角形展开，讲次后附带框 PDF 链接，点击可打开。勾选“孙佳俊数学”列后，右侧会显示该机构目录，课时可直接打开 PDF。勾选“本地视频”后目录里会出现 ▶ 视频按钮，需先运行 serve_local.py 并从本机/内网地址打开本页。右侧目录底部有一条通长拖拽条（▲▼），上下拖动可调整目录区域高度，孙佳俊目录的下边沿会联动，下方对比表随之移动。默认显示乐读超目/納约目标班/孙佳俊数学三列（等宽）并开启本地视频；可勾选其他机构列，可见机构列自动等宽。孙佳俊仅四暑课时附专题名，其余学期只显示课程名。拖拽把手下边沿始终与对照表格上边沿完全吻合。点击专题只做高亮联动，不再显示其他机构相关内容小结。手机端目录位于表格上方，拖拽条在二者之间；目录开合导致高度变化时拖拽条自动跟随。· v2.57</div>
 </div>
 </body>
 </html>
